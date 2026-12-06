@@ -24,8 +24,8 @@ class ReceiverActivity : Activity() {
         val root=LinearLayout(this).apply { orientation=1; setPadding(24,32,24,24) }
         root.addView(TextView(this).apply { text="GalleryBridge Receiver"; textSize=26f })
         root.addView(TextView(this).apply { text="Create a strong secret, share it privately with the person setting up the home phone, then connect."; textSize=15f; setPadding(0,10,0,12) })
-        secret=EditText(this).apply { hint="Pairing secret (use 24+ random characters)"; singleLine=true }
-        relay=EditText(this).apply { hint="Relay address (wss://...)"; setText("wss://YOUR-RELAY-HOST"); singleLine=true }
+        secret=EditText(this).apply { hint="Pairing secret (use 24+ random characters)"; isSingleLine=true }
+        relay=EditText(this).apply { hint="Relay address (wss://...)"; setText("wss://YOUR-RELAY-HOST"); isSingleLine=true }
         status=TextView(this).apply { text="Not connected"; setPadding(0,10,0,10) }
         val generate=Button(this).apply { text="Generate pairing secret"; setOnClickListener { secret.setText(java.util.UUID.randomUUID().toString().replace("-","")) } }
         val connect=Button(this).apply { text="Connect"; setOnClickListener { connect() } }
