@@ -5,12 +5,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/" && request.method === "GET") {
-      return new Response("GalleryBridge relay online\\n", {
+      return new Response("GalleryBridge relay online\n", {
         headers: { "content-type": "text/plain; charset=utf-8" },
       });
     }
 
-    const match = url.pathname.match(/^\\/ws\\/([a-f0-9]{64})$/i);
+    const match = url.pathname.match(/^\/ws\/([a-f0-9]{64})$/i);
     if (!match || request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("Not found", { status: 404 });
     }
