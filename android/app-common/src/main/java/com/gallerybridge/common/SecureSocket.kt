@@ -29,13 +29,13 @@ class SecureSocket(private val relay: String, private val secret: String,
     private val key = SecretKeySpec(MessageDigest.getInstance("SHA-256").digest(secret.toByteArray()), "AES")
 
     fun connect() {
-        val url = relay.trimEnd('/') + "/ws"
+        val room = MessageDigest.getInstance("SHA-256").digest(secret.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        val url = relay.trimEnd('/') + "/ws/" + room
         ws = client.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 ws = webSocket
                 onState("Connected")
-                val room = MessageDigest.getInstance("SHA-256").digest(secret.toByteArray())
-                    .joinToString("") { "%02x".format(it) }
                 ws?.send(JSONObject().put("type", "join").put("room", room).toString())
                 handler.removeCallbacks(heartbeat)
                 handler.postDelayed(heartbeat, 4 * 60 * 1000L)

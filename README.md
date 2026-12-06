@@ -1,27 +1,28 @@
-# GalleryBridge (Android MVP source)
+# GalleryBridge (Android MVP)
 
-GalleryBridge has two Android apps: **GalleryBridge Sender** stays on the phone at home, and **GalleryBridge Receiver** is used on the phone you carry. The sender reads images/videos only after the device owner grants Android permission. The receiver requests a gallery list or an original file on demand.
+GalleryBridge has two Android apps: **Sender** stays on the phone at home, and **Receiver** is used on the phone you carry. Sender reads photos and videos only after the device owner grants Android media permission. Receiver browses the list and requests selected original files.
 
-## Data handling
+## Privacy and relay behavior
 
-The relay in `server/` forwards encrypted messages and file chunks between connected phones in memory. It does not write photo files to disk or keep a photo library. Both apps derive an AES-GCM key from the shared pairing secret, so the relay forwards ciphertext. The secret is a password: share it only with your receiver device. **This MVP routes all requested file data through the relay**; it does not yet use direct peer-to-peer networking with the relay only as a fallback.
+The Cloudflare Worker in `cloudflare/` routes live WebSocket messages between the two phones. It does not write photo data to disk or keep a gallery. App messages and media chunks are encrypted with AES-GCM before they leave a phone; the relay sees ciphertext and connection metadata. Pair only devices you trust and use a long, random pairing secret.
 
-The sender must be open and connected, with its ongoing Android notification visible. Android may stop background work, so remote access is unavailable while the sender is stopped or offline. This MVP does not silently auto-start after a reboot.
+The current MVP sends requested files through the relay; it does not attempt direct peer-to-peer networking. Sender must be open, connected, and allowed to run with its ongoing Android notification. Android may stop background work, so access is unavailable while Sender is stopped or offline. This MVP does not silently restart after reboot.
 
-## Build status
+## Deploy the free relay
 
-This is source code, not installable APKs. The current workspace has no Android SDK or Gradle installation, so APKs could not be built here. Add the project to an Android build environment or GitHub and run the included workflow to produce debug APKs. The relay also needs a public HTTPS/WSS host; set the relay URL in both app screens.
+1. Create a Cloudflare account and use the Workers Free plan. Cloudflare currently states that Workers can be started without a credit card. Durable Objects on the Free plan have daily request and compute quotas; if a free quota is exceeded, further operations fail until the quota resets.
+2. From the `cloudflare/` directory, install Wrangler and deploy with `npx wrangler deploy`. On the first deploy Wrangler asks you to sign in to Cloudflare. The config provisions a SQLite-backed Durable Object namespace, but this relay code does not write media or pairing data to storage.
+3. Copy the deployed Worker hostname. Enter it in both apps as a secure WebSocket address, for example `wss://<worker-name>.<your-account-subdomain>.workers.dev`.
 
-## Quick start
+Cloudflare Durable Objects use WebSocket hibernation so idle connections do not keep an object actively running. The Free plan includes up to 100,000 Durable Object requests per day and 13,000 GB-seconds per day. GalleryBridge uses small encrypted chunks; a large number of requests or long active use may exceed free quotas, in which case transfers can stop until quotas reset. Do not switch to a paid plan unless you choose to.
 
-1. Deploy the included `render.yaml` as a Render Blueprint to create a Free web service with TLS/WSS. It relays only while the phones are connected. Free services can pause after inactivity and have bandwidth limits; photo downloads count as outbound traffic. Set a spend limit or ensure no payment method is attached before using this with large galleries.
-2. Build and install `GalleryBridge Receiver` on your everyday phone. Create a strong pairing secret and share it privately to the person setting up the home phone.
-3. Install `GalleryBridge Sender` at home. Grant **photos and videos** access, enter the same secret and relay URL, then tap **Start sender**. Keep the app running.
-4. On the receiver, connect with the same secret and relay URL, tap **Refresh**, then request a file.
+## Build the Android apps
 
-## Important MVP limits
+The GitHub Actions workflow builds debug APKs when source changes are pushed to the repository or when the workflow is started manually. It publishes the Sender and Receiver APKs as a workflow artifact. Install Receiver on your everyday phone, create a long pairing secret, then use the same secret and relay hostname in Sender at home. Choose full photos and videos access when Android offers a limited-access choice.
 
-- Android 13+ requests image and video access separately as one runtime permission flow; Android 14+ may offer partial access. Choose full access for the complete gallery.
-- The server relays the active transfer, so its operator can observe traffic volume and connection metadata. The file/message payloads are encrypted end-to-end with the shared pairing secret.
-- This MVP is for two trusted devices. Rotate the pairing secret if it is exposed. Do not use a short PIN.
-- A permanent public relay has hosting and data-transfer costs. No photo storage is used.
+## Current limits
+
+- Android 14 and later may offer partial photo access. Choose full access for the complete gallery.
+- The relay forwards encrypted file chunks but does not store them. Cloudflare can still observe traffic volume and connection metadata.
+- The sender phone must remain powered, online, and running the foreground service. Android battery settings may need to allow GalleryBridge to run in the background.
+- The MVP is intended for two trusted devices. Rotate the pairing secret if it is exposed.
