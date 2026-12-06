@@ -1,0 +1,5 @@
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+android { namespace = "com.gallerybridge.receiver"; compileSdk = 36
+    defaultConfig { applicationId = "com.gallerybridge.receiver"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1" }
+}
+dependencies { implementation(project(":app-common")); implementation("androidx.core:core-ktx:1.15.0") }
