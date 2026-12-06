@@ -3,6 +3,6 @@ services:
     name: gallerybridge-relay
     runtime: docker
     plan: free
-    dockerfilePath: ./GalleryBridge/server/Dockerfile
-    dockerContext: ./GalleryBridge/server
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
     healthCheckPath: /
