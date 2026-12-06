@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: gallerybridge-relay
+    runtime: docker
+    plan: free
+    dockerfilePath: ./GalleryBridge/server/Dockerfile
+    dockerContext: ./GalleryBridge/server
+    healthCheckPath: /
