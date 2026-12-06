@@ -12,7 +12,7 @@ The current MVP sends requested files through the relay; it does not attempt dir
 
 1. Create a Cloudflare account and use the Workers Free plan. Cloudflare currently states that Workers can be started without a credit card. Durable Objects on the Free plan have daily request and compute quotas; if a free quota is exceeded, further operations fail until the quota resets.
 2. From the `cloudflare/` directory, install Wrangler and deploy with `npx wrangler deploy`. On the first deploy Wrangler asks you to sign in to Cloudflare. The config provisions a SQLite-backed Durable Object namespace, but this relay code does not write media or pairing data to storage.
-3. Copy the deployed Worker hostname. Enter it in both apps as a secure WebSocket address, for example `wss://<worker-name>.<your-account-subdomain>.workers.dev`.
+3. The current Worker is deployed at `https://gallerybridge.dilshanegs.workers.dev`. Both APKs default to `wss://gallerybridge.dilshanegs.workers.dev`.
 
 Cloudflare Durable Objects use WebSocket hibernation so idle connections do not keep an object actively running. The Free plan includes up to 100,000 Durable Object requests per day and 13,000 GB-seconds per day. GalleryBridge uses small encrypted chunks; a large number of requests or long active use may exceed free quotas, in which case transfers can stop until quotas reset. Do not switch to a paid plan unless you choose to.
 

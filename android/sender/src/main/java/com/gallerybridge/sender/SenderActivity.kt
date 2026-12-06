@@ -18,7 +18,7 @@ class SenderActivity : Activity() {
         root.addView(TextView(this).apply { text="GalleryBridge Sender"; textSize=26f })
         root.addView(TextView(this).apply { text="Keep this phone at home. It sends requested files directly through an encrypted live connection; it does not upload a stored gallery."; textSize=16f; setPadding(0,12,0,18) })
         secret = EditText(this).apply { hint="Paste pairing secret from WhatsApp"; isSingleLine=true }
-        relay = EditText(this).apply { hint="Relay address (wss://...)"; setText("wss://YOUR-RELAY-HOST") ; isSingleLine=true }
+        relay = EditText(this).apply { hint="Relay address (wss://...)"; setText("wss://gallerybridge.dilshanegs.workers.dev") ; isSingleLine=true }
         status = TextView(this).apply { text="Step 1: allow gallery access, then connect."; setPadding(0,16,0,16) }
         val allow = Button(this).apply { text="Allow photos and videos"; setOnClickListener {
             val permissions = if (android.os.Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
